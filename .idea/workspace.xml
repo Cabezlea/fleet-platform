@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="f308417f-16fa-4032-b45d-893e1ba9d497" name="Changes" comment="Initial commit - test">
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="Git.Settings">
+    <option name="PUSH_AUTO_UPDATE" value="true" />
+    <option name="RECENT_BRANCH_BY_REPOSITORY">
+      <map>
+        <entry key="$PROJECT_DIR$" value="main" />
+      </map>
+    </option>
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="GitHubPullRequestSearchHistory"><![CDATA[{
+  "lastFilter": {
+    "state": "OPEN",
+    "assignee": "Cabezlea"
+  }
+}]]></component>
+  <component name="GithubPullRequestsUISettings"><![CDATA[{
+  "selectedUrlAndAccountId": {
+    "url": "https://github.com/Cabezlea/fleet-platform.git",
+    "accountId": "9e96f775-985c-42fc-bb64-fb3ffc44388c"
+  }
+}]]></component>
+  <component name="McpProjectServerCommands">
+    <commands />
+    <urls />
+  </component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="1.000000000071167" />
+      <entry key="MS500" value="1.0093423421623136" />
+      <entry key="S2" value="1.310895146604552" />
+      <entry key="S5" value="1.626692240334363" />
+      <entry key="S10" value="1.7951832881475407" />
+      <entry key="S30" value="2.1093857195955783" />
+      <entry key="S60" value="2.7885241149743454" />
+      <entry key="M2" value="4.223016205851144" />
+      <entry key="M5" value="6.372160362467715" />
+      <entry key="M10" value="7.52240201502547" />
+      <entry key="M15" value="7.974305435436858" />
+      <entry key="M30" value="8.465654857422379" />
+      <entry key="H1" value="8.727218832389497" />
+      <entry key="H2" value="8.862176874382218" />
+      <entry key="H4" value="8.930726429924817" />
+      <entry key="D1" value="8.98840379413616" />
+      <entry key="W1" value="8.99834215535945" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="0.0" />
+      <entry key="S30" value="0.0" />
+      <entry key="S60" value="0.0" />
+      <entry key="M2" value="0.0" />
+      <entry key="M5" value="0.0" />
+      <entry key="M10" value="0.0" />
+      <entry key="M15" value="0.0" />
+      <entry key="M30" value="0.0" />
+      <entry key="H1" value="0.0" />
+      <entry key="H2" value="0.0" />
+      <entry key="H4" value="0.0" />
+      <entry key="D1" value="0.0" />
+      <entry key="W1" value="0.0" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="0.9526379981108003" />
+      <entry key="MS500" value="0.9995693771004427" />
+      <entry key="S2" value="1.307503850249764" />
+      <entry key="S5" value="1.6249408871271844" />
+      <entry key="S10" value="1.7942018040450818" />
+      <entry key="S30" value="2.1089802294929743" />
+      <entry key="S60" value="2.7882024076144534" />
+      <entry key="M2" value="4.222711817736286" />
+      <entry key="M5" value="6.3719480952152345" />
+      <entry key="M10" value="7.522271172281232" />
+      <entry key="M15" value="7.974211694197835" />
+      <entry key="M30" value="8.465604435130754" />
+      <entry key="H1" value="8.727192673744796" />
+      <entry key="H2" value="8.862163550345931" />
+      <entry key="H4" value="8.930719705722778" />
+      <entry key="D1" value="8.988402664712622" />
+      <entry key="W1" value="8.998341993798466" />
+    </decayedShown>
+  </component>
+  <component name="ProjectColorInfo"><![CDATA[{
+  "associatedIndex": 3,
+  "fromUser": false
+}]]></component>
+  <component name="ProjectId" id="3JWGXw25khKKRUXrg8i1y7xO1PA" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.MCP Project settings loaded": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "git-widget-placeholder": "main",
+    "javascript.preferred.runtime.type.id": "node",
+    "last_opened_file_path": "/Users/user/Dropbox/Mac/Desktop/fleet-platform",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "project.structure.last.edited": "SDKs",
+    "project.structure.proportion": "0.15",
+    "project.structure.side.proportion": "0.2",
+    "settings.editor.selected.configurable": "project.propVCSSupport.DirectoryMappings"
+  }
+}]]></component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-js-predefined-d6986cc7102b-4abd2a77f808-JavaScript-WS-262.10968.77" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="f308417f-16fa-4032-b45d-893e1ba9d497" name="Changes" comment="" />
+      <created>1789769453766</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1789769453766</updated>
+      <workItem from="1789769454872" duration="434000" />
+    </task>
+    <task id="LOCAL-00001" summary="Initial commit - test">
+      <option name="closed" value="true" />
+      <created>1789769493578</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1789769493578</updated>
+    </task>
+    <task id="LOCAL-00002" summary="Initial commit - test">
+      <option name="closed" value="true" />
+      <created>1789769633197</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1789769633197</updated>
+    </task>
+    <task id="LOCAL-00003" summary="Initial commit - test">
+      <option name="closed" value="true" />
+      <created>1789769645468</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1789769645468</updated>
+    </task>
+    <option name="localTasksCounter" value="4" />
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="First Commit" />
+    <MESSAGE value="Initial commit" />
+    <MESSAGE value="Initial commit - test" />
+    <option name="LAST_COMMIT_MESSAGE" value="Initial commit - test" />
+  </component>
+</project>
