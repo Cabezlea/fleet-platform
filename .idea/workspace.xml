@@ -5,7 +5,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="f308417f-16fa-4032-b45d-893e1ba9d497" name="Changes" comment="Initial commit - test">
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -21,41 +21,41 @@
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
-  <component name="GitHubPullRequestSearchHistory"><![CDATA[{
-  "lastFilter": {
-    "state": "OPEN",
-    "assignee": "Cabezlea"
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;Cabezlea&quot;
   }
-}]]></component>
-  <component name="GithubPullRequestsUISettings"><![CDATA[{
-  "selectedUrlAndAccountId": {
-    "url": "https://github.com/Cabezlea/fleet-platform.git",
-    "accountId": "9e96f775-985c-42fc-bb64-fb3ffc44388c"
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/Cabezlea/fleet-platform.git&quot;,
+    &quot;accountId&quot;: &quot;9e96f775-985c-42fc-bb64-fb3ffc44388c&quot;
   }
-}]]></component>
+}</component>
   <component name="McpProjectServerCommands">
     <commands />
     <urls />
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.000000000071167" />
-      <entry key="MS500" value="1.0093423421623136" />
-      <entry key="S2" value="1.310895146604552" />
-      <entry key="S5" value="1.626692240334363" />
-      <entry key="S10" value="1.7951832881475407" />
-      <entry key="S30" value="2.1093857195955783" />
-      <entry key="S60" value="2.7885241149743454" />
-      <entry key="M2" value="4.223016205851144" />
-      <entry key="M5" value="6.372160362467715" />
-      <entry key="M10" value="7.52240201502547" />
-      <entry key="M15" value="7.974305435436858" />
-      <entry key="M30" value="8.465654857422379" />
-      <entry key="H1" value="8.727218832389497" />
-      <entry key="H2" value="8.862176874382218" />
-      <entry key="H4" value="8.930726429924817" />
-      <entry key="D1" value="8.98840379413616" />
-      <entry key="W1" value="8.99834215535945" />
+      <entry key="MS100" value="1.8483672254212395" />
+      <entry key="MS500" value="3.7140449917563445" />
+      <entry key="S2" value="4.608578370179632" />
+      <entry key="S5" value="4.836566145473247" />
+      <entry key="S10" value="4.917082361639411" />
+      <entry key="S30" value="4.972092572911877" />
+      <entry key="S60" value="4.989895133201642" />
+      <entry key="M2" value="5.1506291879115675" />
+      <entry key="M5" value="6.707591092475851" />
+      <entry key="M10" value="8.895875601388742" />
+      <entry key="M15" value="10.14300733534971" />
+      <entry key="M30" value="11.79880061138989" />
+      <entry key="H1" value="12.821025279059391" />
+      <entry key="H2" value="13.38947462812404" />
+      <entry key="H4" value="13.689285484218743" />
+      <entry key="D1" value="13.947440144127588" />
+      <entry key="W1" value="13.992472267074545" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -77,56 +77,58 @@
       <entry key="W1" value="0.0" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9526379981108003" />
-      <entry key="MS500" value="0.9995693771004427" />
-      <entry key="S2" value="1.307503850249764" />
-      <entry key="S5" value="1.6249408871271844" />
-      <entry key="S10" value="1.7942018040450818" />
-      <entry key="S30" value="2.1089802294929743" />
-      <entry key="S60" value="2.7882024076144534" />
-      <entry key="M2" value="4.222711817736286" />
-      <entry key="M5" value="6.3719480952152345" />
-      <entry key="M10" value="7.522271172281232" />
-      <entry key="M15" value="7.974211694197835" />
-      <entry key="M30" value="8.465604435130754" />
-      <entry key="H1" value="8.727192673744796" />
-      <entry key="H2" value="8.862163550345931" />
-      <entry key="H4" value="8.930719705722778" />
-      <entry key="D1" value="8.988402664712622" />
-      <entry key="W1" value="8.998341993798466" />
+      <entry key="MS100" value="1.7803073679547097" />
+      <entry key="MS500" value="3.674115431655206" />
+      <entry key="S2" value="4.594317722206264" />
+      <entry key="S5" value="4.8303933236925705" />
+      <entry key="S10" value="4.9139118646269155" />
+      <entry key="S30" value="4.971016462551226" />
+      <entry key="S60" value="4.989354182611567" />
+      <entry key="M2" value="5.150346960043977" />
+      <entry key="M5" value="6.707425622093816" />
+      <entry key="M10" value="8.895753541302641" />
+      <entry key="M15" value="10.142910679487024" />
+      <entry key="M30" value="11.798742018167435" />
+      <entry key="H1" value="12.82099278717006" />
+      <entry key="H2" value="13.389457490067523" />
+      <entry key="H4" value="13.689276679448085" />
+      <entry key="D1" value="13.947438642792008" />
+      <entry key="W1" value="13.992472051753348" />
     </decayedShown>
   </component>
-  <component name="ProjectColorInfo"><![CDATA[{
-  "associatedIndex": 3,
-  "fromUser": false
-}]]></component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 3,
+  &quot;fromUser&quot;: false
+}</component>
   <component name="ProjectId" id="3JWGXw25khKKRUXrg8i1y7xO1PA" />
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "RunOnceActivity.MCP Project settings loaded": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "codeWithMe.voiceChat.enabledByDefault": "false",
-    "git-widget-placeholder": "main",
-    "javascript.preferred.runtime.type.id": "node",
-    "last_opened_file_path": "/Users/user/Dropbox/Mac/Desktop/fleet-platform",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "project.structure.last.edited": "SDKs",
-    "project.structure.proportion": "0.15",
-    "project.structure.side.proportion": "0.2",
-    "settings.editor.selected.configurable": "project.propVCSSupport.DirectoryMappings"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ASKED_SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.MCP Project settings loaded&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
+    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;javascript.preferred.runtime.type.id&quot;: &quot;node&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/Users/user/Dropbox/Mac/Desktop/fleet-platform&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;project.structure.last.edited&quot;: &quot;SDKs&quot;,
+    &quot;project.structure.proportion&quot;: &quot;0.15&quot;,
+    &quot;project.structure.side.proportion&quot;: &quot;0.2&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;project.propVCSSupport.DirectoryMappings&quot;
   }
-}]]></component>
+}</component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
@@ -141,7 +143,8 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1789769453766</updated>
-      <workItem from="1789769454872" duration="434000" />
+      <workItem from="1789769454872" duration="2055000" />
+      <workItem from="1798226747079" duration="3000" />
     </task>
     <task id="LOCAL-00001" summary="Initial commit - test">
       <option name="closed" value="true" />
@@ -167,7 +170,15 @@
       <option name="project" value="LOCAL" />
       <updated>1789769645468</updated>
     </task>
-    <option name="localTasksCounter" value="4" />
+    <task id="LOCAL-00004" summary="Initial commit - test">
+      <option name="closed" value="true" />
+      <created>1789769920714</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1789769920714</updated>
+    </task>
+    <option name="localTasksCounter" value="5" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
