@@ -1,10 +1,7 @@
 import hashlib
-import json
-import subprocess
-import sys
+import math
+from .intake import analyze
 from decimal import Decimal, DecimalException, ROUND_HALF_UP
-from pathlib import Path
-from tempfile import TemporaryDirectory
 
 from django import forms
 from django.core.validators import FileExtensionValidator
@@ -13,34 +10,17 @@ from .models import CadEstimate
 
 
 def inspect_upload(upload):
-    if upload.size > 25 * 1024 * 1024:
-        raise forms.ValidationError("Select a STEP file up to 25 MiB.")
-    digest = hashlib.sha256()
-    with TemporaryDirectory() as directory:
-        path = Path(directory) / "part.step"
-        with path.open("wb") as output:
-            for chunk in upload.chunks():
-                digest.update(chunk)
-                output.write(chunk)
-        try:
-            result = subprocess.run(
-                [sys.executable, "-m", "backend.geometry.measure_upload", str(path)],
-                cwd=Path(__file__).resolve().parents[2], timeout=30, check=True,
-                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-            )
-            count, volume, area = json.loads(result.stdout.splitlines()[-1])
-        except subprocess.TimeoutExpired:
-            raise forms.ValidationError("Processing took over 30 seconds. Try a smaller export.")
-        except (subprocess.CalledProcessError, ValueError, IndexError):
-            raise forms.ValidationError("Could not measure this file. Check the CAD installation and export closed solids only.")
-    return digest.hexdigest(), count, volume, area
+    bodies, content = analyze(upload)
+    return (hashlib.sha256(content).hexdigest(), len(bodies),
+            math.fsum(b["volume_mm3"] for b in bodies),
+            math.fsum(b["surface_area_mm2"] for b in bodies))
 
 
 class CadEstimateForm(forms.ModelForm):
     step_file = forms.FileField(label="STEP file", max_length=255,
         validators=[FileExtensionValidator(["step", "stp"])],
         widget=forms.FileInput(attrs={"accept": ".step,.stp"}),
-        help_text="Trusted files up to 25 MiB. Only measurements, filename and file fingerprint are saved.")
+        help_text="For retained files or mixed materials use STEP drawings. Only measurements, filename and file fingerprint are saved.")
     confirmed = forms.BooleanField(label="All solids use the selected material and should be counted separately.")
 
     class Meta:

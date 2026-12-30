@@ -51,3 +51,8 @@ STATIC_URL = "static/"
 TIME_ZONE = "America/Chicago"
 USE_TZ = True
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Local trusted CAD intake. Keep source files off public media routes.
+CAD_MAX_MIB = int(os.environ.get("FLEET_CAD_MAX_MIB", "100"))
+CAD_TIMEOUT = int(os.environ.get("FLEET_CAD_TIMEOUT", "120"))
+CAD_WORKER = os.environ.get("FLEET_CAD_WORKER", "local")

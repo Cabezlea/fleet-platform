@@ -64,7 +64,7 @@ def _measure(solid) -> SolidProperties:
     return SolidProperties(volume.Mass(), surface.Mass(), center, size)
 
 
-def read_step(path: str | Path) -> tuple[SolidProperties, ...]:
+def load_solids(path: str | Path):
     """Return each transferred solid separately, preserving assembly placements."""
     path = Path(path).expanduser()
     if not path.is_file():
@@ -79,10 +79,14 @@ def read_step(path: str | Path) -> tuple[SolidProperties, ...]:
     shape = reader.OneShape()
     if shape.IsNull():
         raise ValueError("No geometry transferred.")
-    bodies = tuple(_measure(solid) for solid in _solids(shape))
+    bodies = tuple(_solids(shape))
     if not bodies:
         raise ValueError("No solid bodies found.")
     return bodies
+
+
+def read_step(path: str | Path) -> tuple[SolidProperties, ...]:
+    return tuple(_measure(solid) for solid in load_solids(path))
 
 
 def main():
