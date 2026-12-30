@@ -77,6 +77,11 @@ class WorkOrderAdmin(admin.ModelAdmin):
     def get_queryset(self, request):
         return super().get_queryset(request).prefetch_related("parts", "labor")
 
+    def has_change_permission(self, request, obj=None):
+        if obj and (obj.events.exists() or obj.reviews.exists()):
+            return False
+        return super().has_change_permission(request, obj)
+
     def get_readonly_fields(self, request, obj=None):
         return ("unit", "repeat_flag", "direct_cost_display", "other_orders") if obj else ()
 

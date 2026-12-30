@@ -1,0 +1,35 @@
+{% extends "fleet/shell.html" %}
+{% block main %}
+<div class="row"><div><h1>Service desk</h1><p>{% now "l, F j, Y" %}</p></div><button onclick="document.querySelector('dialog').showModal()">＋ New order</button></div>
+<div class="metrics">
+<a href="?filter=open&q={{ query|urlencode }}"><span>Open orders</span><b>{{ groups.open|length }}</b></a>
+<a href="?filter=pending&q={{ query|urlencode }}"><span>Awaiting reply</span><b>{{ groups.pending|length }}</b></a>
+<a href="?filter=hold&q={{ query|urlencode }}"><span>Reapproval needed</span><b>{{ groups.hold|length }}</b></a>
+<a href="?filter=risk&q={{ query|urlencode }}"><span>Cost or margin risk</span><b>{{ groups.risk|length }}</b></a>
+</div>
+<section class="queue">
+<div class="toolbar"><div class="tabs">
+<a class="{% if stage == 'open' %}on{% endif %}" href="?filter=open&q={{ query|urlencode }}">Open</a>
+<a class="{% if stage == 'active' %}on{% endif %}" href="?filter=active&q={{ query|urlencode }}">In progress</a>
+<a class="{% if stage == 'closed' %}on{% endif %}" href="?filter=closed&q={{ query|urlencode }}">Closed</a>
+<a class="{% if stage == 'all' %}on{% endif %}" href="?filter=all&q={{ query|urlencode }}">All orders</a></div>
+<form class="search"><input type="hidden" name="filter" value="{{ stage }}"><input aria-label="Search orders" name="q" value="{{ query }}" placeholder="Customer, order, VIN, unit or repair"><button class="secondary">Search</button></form></div>
+{% if query or stage == 'risk' or stage == 'pending' or stage == 'hold' %}<p class="filters">{{ page.paginator.count }} results · {{ stage }} {{ query }} &nbsp; <a href="/ops/">Clear filters ×</a></p>{% endif %}
+<div class="scroll"><table><thead><tr><th>Order</th><th>Customer / unit</th><th>Repair</th><th>Status</th><th>Approved</th><th>Recorded cost</th><th>Next action</th></tr></thead><tbody>
+{% for o in page %}
+<tr><td><a href="{% url 'job' o.pk %}">{{ o.reference }}</a><sub>{{ o.opened|date:"M j, Y" }}</sub></td><td>{{ o.unit.customer }}<sub>{{ o.unit.number }} · {{ o.unit.get_kind_display }}</sub></td><td>{{ o.repair_code }}<sub>{{ o.complaint|truncatechars:38 }}</sub></td>
+<td><span class="pill {{ o.stage }}">{{ o.phase }}</span>{% if o.hold %}<sub class="red">Reapproval needed</sub>{% endif %}{% if o.exposed %}<sub class="red">Review pricing</sub>{% endif %}</td>
+<td>{% if o.approved %}${{ o.approved.amount }}<sub>R{{ o.approved.revision_number }}</sub>{% else %}—{% endif %}</td>
+<td>${{ o.actual }}</td>
+<td><a href="{% url 'job' o.pk %}">{% if not o.live %}View job{% elif not o.latest or o.stage == 'declined' %}Estimate{% elif o.stage == 'pending' %}Record reply{% elif o.stage == 'approved' %}Assign{% elif o.stage == 'started' %}Post costs{% else %}Review{% endif %} →</a></td></tr>
+{% empty %}<tr><td colspan="7" class="empty"><h2>{% if query or groups.all %}No orders match this view{% else %}Your service desk is ready{% endif %}</h2>{% if query or groups.all %}<a href="?filter=all">View all orders</a>{% else %}Create the first order with a customer, unit and repair request.<br><br><button onclick="document.querySelector('dialog').showModal()">＋ New order</button>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+<footer>{{ page.paginator.count }} orders &nbsp; {% if page.has_previous %}<a href="?q={{ query|urlencode }}&filter={{ stage }}&page={{ page.previous_page_number }}">Previous</a>{% endif %} {% if page.has_next %}<a href="?q={{ query|urlencode }}&filter={{ stage }}&page={{ page.next_page_number }}">Next</a>{% endif %}</footer></section>
+<dialog><div class="row"><h2>New work order</h2><button class="link" onclick="this.closest('dialog').close()">Close ×</button></div>
+<p>Existing customer and unit numbers are reused. New ones are saved on submission.</p>
+<form method="post">{% csrf_token %}{{ form.as_div }}<button>Create order →</button></form>
+<datalist id="customers">{% for c in customers %}<option value="{{ c.name }}">{% endfor %}</datalist>
+<datalist id="codes">{% for code in codes %}<option value="{{ code }}">{% endfor %}</datalist>
+</dialog>
+{% if form.errors %}<script>document.querySelector('dialog').showModal()</script>{% endif %}
+{% endblock %}

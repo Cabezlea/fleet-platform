@@ -1,0 +1,25 @@
+{% load static %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if o %}{{ o.reference }} · {% endif %}Service desk | Fleet Platform</title>
+<link rel="stylesheet" href="{% static 'fleet/ops.css' %}"></head>
+<body>
+<aside>
+<a class="brand" href="/ops/"><i class="mark"></i>Fleet Platform</a>
+<nav>
+<small>WORKSPACE</small>
+<a class="selected" href="/ops/"><i>▦</i>Service desk</a>
+<a href="/review/"><i>◫</i>Bid review</a>
+<a href="/fleet/unit/"><i>▱</i>Equipment</a>
+<a href="/fleet/customer/"><i>◎</i>Customers</a>
+<small>ESTIMATING</small>
+<a href="/purchasing/fabricationestimate/"><i>≡</i>Estimates</a>
+<a href="/purchasing/drawing/"><i>◇</i>STEP drawings</a>
+<a href="/purchasing/purchase/"><i>↙</i>Purchases</a>
+</nav>
+<a class="settings" href="/">Administration →</a>
+</aside>
+<div class="workspace">
+<header><div><a href="/ops/">Operations</a> &nbsp; / &nbsp; {% if o %}{{ o.reference }}{% else %}Service desk{% endif %}</div>
+<div class="user"><span>{{ user.username|slice:":1"|upper }}</span>{{ user.username }}<form action="{% url 'admin:logout' %}" method="post">{% csrf_token %}<button class="link">Sign out</button></form></div></header>
+<main>{% for message in messages %}<div class="notice">{{ message }}</div>{% endfor %}{% block main %}{% endblock %}</main>
+</div>{% block print %}{% endblock %}</body></html>

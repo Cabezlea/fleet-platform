@@ -1,0 +1,63 @@
+{% extends "fleet/shell.html" %}
+{% block main %}
+<div class="row"><div><h1>{{ o.reference }} <span class="pill {{ o.stage }}">{{ o.phase }}</span></h1><p>{{ o.unit.customer }} &nbsp; / &nbsp; {{ o.unit.get_kind_display }} {{ o.unit.number }} &nbsp; / &nbsp; {{ o.repair_code }}</p></div>
+<a href="/review/{{ o.pk }}/" class="secondary btn">CAD & bid history →</a></div>
+{% if o.hold %}<div class="notice">Work paused. Approval for R{{ o.approved.revision_number }} does not cover R{{ o.latest.number }}. Record a new decision before resuming.</div>{% endif %}
+{% if o.expired and o.live and o.stage != "started" %}<div class="notice">A supplier price expired. Create a revised estimate before proceeding.</div>{% endif %}
+{% if o.live and o.exposed %}<div class="notice">{% if o.gap %}Price is ${{ o.gap }} below the target price. {% endif %}{% if o.variance > 0 %}Recorded costs exceed estimate by ${{ o.variance }}.{% endif %}</div>{% endif %}
+<div class="metrics">
+<div><span>Estimated cost{% if o.latest %} · R{{ o.latest.number }}{% endif %}</span><b>{% if o.latest %}${{ o.latest.cost }}{% else %}—{% endif %}</b></div>
+<div><span>{% if o.offer %}Proposed total{% else %}Original bid{% endif %}</span><b>{% if o.price %}${{ o.price }}{% else %}—{% endif %}</b></div>
+<div><span>Last approved{% if o.approved %} · R{{ o.approved.revision_number }}{% endif %}</span><b>{% if o.approved %}${{ o.approved.amount }}{% else %}—{% endif %}</b></div>
+<div><span>Recorded cost</span><b>${{ o.actual }}</b></div>
+</div>
+{% if o.closed %}<section><h2>Closeout · {{ o.closed.note }}</h2><p>{{ o.correction }}</p><div class="row"><strong>Invoice ${{ o.closed.amount }}</strong><strong>Profit ${{ o.closed.data.profit }}</strong><strong>Margin {{ o.closed.data.margin }}%</strong><strong>Cost variance ${{ o.variance }}</strong></div></section>{% endif %}
+{% if form %}
+<section><div class="row"><h2>{% if lines %}Full job estimate{% elif action == 'proposal' %}Prepare customer proposal{% elif action == 'decision' %}Record customer response{% elif action == 'start' %}Start work{% elif action == 'charge' %}Post actual cost{% elif action == 'cancel' %}Cancel work order{% else %}Close order{% endif %}</h2><a href="?">Back</a></div>
+{% if lines %}<p>Enter all costs for the complete scope. Stock requires a price source. Include allocated expenses. For a drawing-based estimate, use CAD & bid history instead.</p>{% endif %}
+{% if action == "proposal" %}<p>Minimum for {{ o.latest.target }}% margin: ${{ o.latest.required_bid }}. This saves a printable proposal. Nothing is sent automatically.</p>{% endif %}
+{% if action == "decision" %}<p>R{{ o.latest.number }} · ${{ o.offer.amount }} · {{ o.offer.note }}</p><p>Record only a response you received. For partial authorization, prepare a revised scope.</p>{% endif %}
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="{{ action }}"><input type="hidden" name="version" value="{{ o.version }}">{{ form.as_div }}
+{% if lines %}{{ lines.management_form }}{{ lines.non_form_errors }}
+<div id="lines">{% for line in lines %}<div class="line">{{ line.as_div }}</div>{% endfor %}</div>
+<template id="empty"><div class="line">{{ lines.empty_form.as_div }}</div></template>
+<div class="row"><button type="button" class="secondary" id="more">＋ Cost line</button><button type="button" class="link" id="less">Remove last line</button><strong id="sum"></strong></div>
+<script>
+const box=document.querySelector('#lines'), count=document.querySelector('#id_form-TOTAL_FORMS');
+function total(){let cost=0;for(const line of box.children){const val=name=>line.querySelector('[name$="-'+name+'"]').value;cost+=(val('category')==='Remnant credit'?-1:1)*Math.round(100*Number(val('quantity'))*Number(val('rate_usd')))}
+document.querySelector('#sum').textContent='Estimated cost ≈ $'+(cost/100).toFixed(2)}
+document.querySelector('#more').onclick=()=>{if(+count.value>=100)return;box.insertAdjacentHTML('beforeend',document.querySelector('#empty').innerHTML.replaceAll('__prefix__',count.value));count.value++;total()};
+document.querySelector('#less').onclick=()=>{if(box.children.length>1){box.lastElementChild.remove();count.value--;const initial=document.querySelector('#id_form-INITIAL_FORMS');initial.value=Math.min(+initial.value,+count.value);total()}};
+box.oninput=total;total()
+</script>{% endif %}
+<button>{% if lines %}Save revision{% elif action == 'proposal' %}Save proposal{% elif action == 'decision' %}Record decision{% elif action == 'charge' %}Post cost{% elif action == 'cancel' %}Confirm cancellation{% elif action == 'start' %}Start work{% else %}Close job{% endif %}</button></form></section>
+{% endif %}
+<div class="columns"><div>
+<section><h2>Work scope</h2><p>{{ o.complaint }}</p>
+{% if o.latest %}<strong>R{{ o.latest.number }} · {{ o.latest.reason }}</strong>
+{% for line in o.latest.estimate.lines.all %}<div class="entry"><span>{{ line.category }} · {{ line.specification }}</span><strong>${{ line.amount }}</strong></div>{% endfor %}
+{% if o.latest.basis == 'net' %}<div class="entry"><span>CAD net material</span><strong>${{ o.latest.material_cost }}</strong></div>{% endif %}
+<p>Projected margin {{ o.margin|floatformat:2 }}% &nbsp; / &nbsp; Target {{ o.latest.target }}% &nbsp; / &nbsp; Minimum price ${{ o.latest.required_bid }}</p>
+{% if o.offer %}<p>{{ o.offer.note }}</p>{% if o.offer.data.override %}<p>Pricing exception: {{ o.offer.data.override }}</p>{% endif %}{% endif %}
+{% if o.hold %}<p>Change from last approval: ${{ o.change }}</p>{% endif %}
+{% if o.assignment %}<p>Lead technician · {{ o.assignment.note }}</p>{% endif %}
+{% endif %}
+{% if not form %}<div class="actions">
+{% if 'proposal' in allowed %}<a class="btn" href="?action=proposal">Prepare proposal</a>{% endif %}
+{% if 'decision' in allowed %}<a class="btn" href="?action=decision">Record decision</a>{% endif %}
+{% if 'start' in allowed %}<a class="btn" href="?action=start">Assign & start</a>{% endif %}
+{% if 'charge' in allowed %}<a class="btn" href="?action=charge">＋ Post cost</a><a class="secondary btn" href="?action=complete">Close job</a>{% endif %}
+{% if o.live and o.latest.estimate.drawing_id %}<a class="btn secondary" href="/review/{{ o.pk }}/">Revise CAD estimate</a>{% elif o.live %}<a class="btn {% if o.latest %}secondary{% endif %}" href="?action=estimate">{% if o.latest %}Revise scope{% else %}Quick estimate{% endif %}</a>{% endif %}
+{% if o.offer and not o.expired and o.stage != "declined" and o.stage != "cancel" %}<button class="secondary" onclick="window.print()">Print proposal</button>{% endif %}</div>{% endif %}</section>
+<section><h2>Cost ledger</h2>
+{% for p in o.parts.all %}<div class="entry"><span>{{ p.description }} · {{ p.quantity }} {{ p.unit }}</span><strong>${{ p.cost }}</strong></div>{% endfor %}
+{% for l in o.labor.all %}<div class="entry"><span>{{ l.technician }} · {{ l.hours }} h</span><strong>${{ l.cost }}</strong></div>{% endfor %}
+{% for e in o.log %}{% if e.kind == 'expense' %}<div class="entry"><span>{{ e.note }} · {{ e.data.quantity }} {{ e.data.unit }}</span><strong>${{ e.amount }}</strong></div>{% endif %}{% endfor %}
+<p>{{ o.hours }} labor hours · ${{ o.actual }} total</p></section>
+<section><h2>Unit history · {{ matches }} prior completed matches</h2>
+{% for past in history %}<p><a href="{% url 'job' past.pk %}">{{ past.reference }}</a> · {{ past.repair_code }} · {{ past.get_status_display }}<sub>{{ past.opened }} · {{ past.complaint }}</sub></p>{% empty %}<p>No prior orders on this unit.</p>{% endfor %}</section>
+</div><div><section><h2>Activity</h2>
+{% for e in o.log %}<div class="event"><strong>{{ e.get_kind_display }}{% if e.amount != None %} · ${{ e.amount }}{% endif %}</strong><div>{{ e.note }}</div><sub>{{ e.author }} · {{ e.created|date:"M j, Y · H:i" }}{% if e.revision_id %} · R{{ e.revision_number }}{% endif %}</sub></div>{% empty %}<p>No service events recorded.</p>{% endfor %}
+</section>{% if o.live and not form %}<a class="red" href="?action=cancel">Cancel order</a>{% endif %}</div></div>
+{% endblock %}
+{% block print %}{% if o.offer and not o.expired and o.stage != "declined" and o.stage != "cancel" %}<article><h1>Repair proposal</h1><p>{{ o.offer.data.customer }} · Unit {{ o.offer.data.unit }}</p><p>{{ o.offer.data.reference }} · R{{ o.latest.number }} · Proposal {{ o.offer.sequence }} · {{ o.offer.created|date:"M j, Y" }}</p><hr><h2>Scope of work</h2>{{ o.offer.note|linebreaks }}<h2>Total before tax: ${{ o.offer.amount }}</h2><p>Authorized by __________________________ Date _____________</p></article>{% endif %}{% endblock %}

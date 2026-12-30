@@ -113,6 +113,8 @@ def desk(request, pk=None):
         if request.method == "POST" and form.is_valid():
             data = form.cleaned_data
             try:
+                if order.status in ("completed", "cancelled"):
+                    raise forms.ValidationError("Closed orders cannot be revised.")
                 if data["previous"] != (latest.number if latest else 0):
                     raise forms.ValidationError("This order changed. Reload and review the latest bid.")
                 material, total, details = form.calculate(estimate)
@@ -120,7 +122,9 @@ def desk(request, pk=None):
                     author=request.user, reason=data["reason"], basis=data["basis"], details=details,
                     bid=latest.bid if latest else data["bid"], target=latest.target if latest else data["target"],
                     material_cost=material, cost=total)
-                return redirect("bid-review", pk=pk)
+                order.status = "open"
+                order.save(update_fields=["status"])
+                return redirect("job", pk=pk)
             except forms.ValidationError as error:
                 form.add_error(None, error)
             except IntegrityError:

@@ -149,3 +149,25 @@ class BidRevision(models.Model):
     @property
     def increase(self):
         return max(Decimal(0), self.required_bid - self.bid)
+
+
+class ServiceEvent(models.Model):
+    """Recorded decisions and cost entries, sequenced within a work order."""
+    order = models.ForeignKey(WorkOrder, related_name="events", on_delete=models.PROTECT)
+    revision = models.ForeignKey(BidRevision, on_delete=models.PROTECT, null=True)
+    author = models.ForeignKey("auth.User", on_delete=models.PROTECT)
+    sequence = models.PositiveIntegerField()
+    created = models.DateTimeField(auto_now_add=True)
+    kind = models.CharField(max_length=16, choices=[
+        ("intake", "Order opened"), ("proposal", "Price proposed"),
+        ("approved", "Approval recorded"), ("declined", "Decline recorded"),
+        ("started", "Work started"), ("part", "Part posted"),
+        ("labor", "Labor posted"), ("expense", "Expense posted"),
+        ("complete", "Job closed"), ("cancel", "Order cancelled")])
+    note = models.TextField()
+    amount = models.DecimalField(max_digits=24, decimal_places=2, null=True)
+    data = models.JSONField(default=dict)
+
+    class Meta:
+        ordering = ["-sequence"]
+        constraints = [models.UniqueConstraint(fields=["order", "sequence"], name="order_event_sequence")]
