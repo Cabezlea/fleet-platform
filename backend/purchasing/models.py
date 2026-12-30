@@ -123,3 +123,30 @@ class PlateEstimate(models.Model):
 
     def __str__(self):
         return f"{self.pieces} × {self.length} × {self.width} × {self.thickness} {self.unit}"
+
+
+class CadEstimate(models.Model):
+    created = models.DateTimeField(auto_now_add=True)
+    material = models.ForeignKey(Material, on_delete=models.PROTECT)
+    purchase = models.ForeignKey(Purchase, on_delete=models.PROTECT, null=True, blank=True,
+        help_text="Optional matching invoice line. Leave empty for a mass-only estimate.")
+    quantity = models.PositiveIntegerField(default=1, validators=[MinValueValidator(1)],
+        help_text="Number of copies of the complete file.")
+    filename = models.CharField(max_length=255, editable=False)
+    file_sha256 = models.CharField(max_length=64, editable=False)
+    body_count = models.PositiveIntegerField(editable=False)
+    volume_mm3 = models.FloatField("Volume per file (mm³)", editable=False)
+    area_mm2 = models.FloatField("Surface area per file (mm²)", editable=False)
+    density_kg_m3 = models.DecimalField(max_digits=9, decimal_places=3, editable=False)
+    density_source = models.CharField(max_length=250, editable=False)
+    mass_kg = models.DecimalField("Total net mass (kg)", max_digits=26, decimal_places=9, editable=False)
+    price_per_kg = models.DecimalField("USD/kg", max_digits=30, decimal_places=10, null=True, editable=False)
+    material_usd = models.DecimalField("Net material cost (USD)", max_digits=26, decimal_places=2,
+                                       null=True, editable=False)
+
+    class Meta:
+        verbose_name = "CAD estimate"
+        ordering = ["-created"]
+
+    def __str__(self):
+        return f"{self.quantity} × {self.filename} — {self.material}"
