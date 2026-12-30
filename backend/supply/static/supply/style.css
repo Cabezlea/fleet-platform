@@ -1,0 +1,27 @@
+.supply h1{font-size:clamp(25px,3.1vw,34px);letter-spacing:-1.1px}
+.supply>.row,.supply>h1{margin-bottom:18px}
+.supply>.metrics{margin-top:18px}
+.supply>.metrics .red{color:#a43015}
+.supply>.metrics a{transition:transform .16s}
+.supply>.metrics a:hover{transform:translateY(-2px)}
+.supply .toolbar{justify-content:flex-start;gap:10px;align-items:end}
+.supply .toolbar>input,.supply .toolbar>select,.supply .toolbar label{min-width:135px;flex:1;max-width:340px;margin:0}
+.supply .toolbar input,.supply .toolbar select{background:#fafbfb;font-size:14px;font-weight:400}
+.supply .toolbar>a{align-self:center}
+.supply .editor{max-width:710px;margin:0 auto}
+.editor .helptext{display:block}
+.editor .field{margin-bottom:16px}
+.editor form>button{width:100%;margin-top:12px}
+.editor .field label{font-size:14px}
+.editor #id_quotes{max-height:350px;overflow:auto}
+.editor #id_quotes label{padding:10px 12px;display:flex;align-items:center;gap:12px;border:1px solid #dce4e4;border-radius:7px}
+.editor #id_quotes label:has(:checked){background:#eef9e4}
+.editor #id_quotes input{flex-shrink:0}
+.supply .columns>section{min-width:0}
+.supply section .entry{align-items:center}
+.supply .actions{gap:14px}
+.supply a:focus-visible,button:focus-visible{outline:3px solid #639805;outline-offset:3px}
+.supply footer a{margin-left:12px}
+.supply form.toolbar>button{margin:0}
+.supply table a{display:inline-block;padding:4px 0}
+@media(max-width:700px){.supply .toolbar>input,.supply .toolbar>select,.supply .toolbar label{flex-basis:100%;max-width:none}.supply .actions{gap:9px}}

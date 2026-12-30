@@ -1,0 +1,5 @@
+{% extends 'supply/base.html' %}{% block heading %}Invoice{% endblock %}{% block body %}
+<div class="row"><h1>{{ bill.number }}</h1><div class="actions"><a href="/billing/">All invoices</a><button class="secondary" onclick="window.print()">Print invoice</button>{% if bill.outstanding %}<a class="btn" href="/billing/{{ bill.pk }}/pay/">Record payment</a>{% endif %}</div></div>
+<section>{% include "supply/document.html" %}</section>
+<section><h2>Receipts</h2>{% for p in bill.payments.all %}<div class="entry"><b>{{ p.reference }}</b><span>{{ p.received }} · {{ p.author }}</span><strong>${{ p.amount }}</strong></div>{% empty %}<p>No payments yet.</p>{% endfor %}</section>
+{% endblock %}{% block print %}<article>{% include "supply/document.html" %}</article>{% endblock %}

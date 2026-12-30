@@ -1,0 +1,11 @@
+{% load static %}<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Repair approvals</title><link rel="stylesheet" href="{% static 'fleet/ops.css' %}"></head>
+<body><header><strong>{{ company }} / Customer portal</strong><form method="post" action="/portal/logout/">{% csrf_token %}<button class="link">Sign out</button></form></header>
+<main style="max-width:860px"><a href="/portal/">All open proposals</a>
+{% if stale %}<p class="notice">The proposal changed. Return to the list to review current terms.</p>{% else %}
+<h1>{{ customer }}</h1>{% for message in messages %}<div class="notice">{{ message }}</div>{% endfor %}
+{% for p in proposals %}<section>
+<div class="row"><h2>{{ p.number }} · Unit {{ p.unit }}</h2><span class="pill">Revision {{ p.revision }}</span></div>
+{{ p.scope|linebreaks }}<h2>Total before tax · USD ${{ p.price }}</h2>
+{% if detail %}<form method="post">{% csrf_token %}<input type="hidden" name="token" value="{{ p.token }}">{{ form.as_div }}<button>Submit response</button></form>{% else %}<a href="/portal/{{ p.pk }}/">Review proposal →</a>{% endif %}
+</section>{% empty %}<p>No proposals awaiting your decision.</p>{% endfor %}
+{% endif %}</main></body></html>

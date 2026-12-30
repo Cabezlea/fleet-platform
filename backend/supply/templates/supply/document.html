@@ -1,0 +1,4 @@
+<div class="row"><h2>{{ company }}</h2><strong>Invoice {{ bill.number }}</strong></div><hr>
+<p>Bill to · {{ bill.customer }}<br>Unit {{ bill.unit }} · {{ bill.close.order.reference }}<br>Issued {{ bill.issued }} · Due {{ bill.due }}</p>
+{{ bill.scope|linebreaks }}
+<div class="entry">Subtotal <b>${{ bill.subtotal }}</b></div><div class="entry">Tax <b>${{ bill.tax }}</b></div><div class="entry">Total (USD)<b>${{ bill.total }}</b></div><div class="entry">Payments received <b>${{ bill.paid }}</b></div><div class="entry"><strong>Balance due</strong><strong>${{ bill.outstanding }}</strong></div>

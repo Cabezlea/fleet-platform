@@ -249,6 +249,8 @@ def save_estimate(order, user, data, lines):
 def perform(order, user, action, data):
     """Only called inside job's transaction after stage and version checks."""
     rev = order.latest
+    if action in ("cancel","complete") and order.holds.filter(quantity__gt=0).exists():
+        raise ValidationError("Release or issue remaining inventory reservations first.")
     if action == "proposal":
         if data["price"] < rev.required_bid and not data["override"]:
             raise ValidationError(
@@ -317,6 +319,8 @@ def perform(order, user, action, data):
         )
         return
     elif action == "complete":
+        if ServiceEvent.objects.filter(kind="complete",note__iexact=data["invoice"]).exists():
+            raise ValidationError("This invoice reference was already used.")
         if order.actual <= 0 or data["final"] > order.approved.amount:
             raise ValidationError(
                 "Post job costs and ensure the invoice does not exceed the approved amount."
@@ -361,7 +365,7 @@ def actions(order):
 
 
 def ensure_access(request):
-    if not request.user.is_superuser:
+    if not request.user.has_perm("supply.operate_service"):
         raise PermissionDenied
 
 

@@ -1,10 +1,11 @@
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
 
 from backend.fleet.review import desk
 from backend.fleet import operations
 
 urlpatterns = [
+    path("", include("backend.supply.urls")),
     path("ops/", operations.board, name="operations"),
     path("ops/<int:pk>/", operations.job, name="job"),
     path("review/", desk, name="review-desk"),

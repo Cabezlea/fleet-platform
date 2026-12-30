@@ -1,0 +1,6 @@
+{% extends 'supply/base.html' %}{% block heading %}Movement log{% endblock %}{% block body %}
+<div class="row"><h1>Movement log</h1><a href="/stock/">Inventory →</a></div>
+<section class="queue"><form class="toolbar"><input name="q" placeholder="SKU, location, document or job" value="{{ query }}"><button class="secondary">Search</button><a href="/stock/ledger/">Clear</a></form>
+<div class="scroll"><table><tr><th>When / who</th><th>Item / lot</th><th>Action</th><th>Location</th><th>Quantity</th><th>Change</th><th>On hand / held</th><th>Work order / reference</th></tr>
+{% for m in page %}<tr><td>{{ m.created|date:"M j, Y H:i" }}<sub>{{ m.author }}</sub></td><td><a href="?lot={{ m.balance.lot_id }}">{{ m.balance.lot.item.sku }} #{{ m.balance.lot_id }}</a><sub>{{ m.balance.lot.reference }} · ${{ m.balance.lot.rate }}/{{ m.balance.lot.item.unit }}</sub></td>
+<td>{{ m.get_kind_display }}</td><td>{{ m.balance.site }}{% if m.destination %}<sub>{% if m.delta > 0 %}From{% else %}To{% endif %} {{ m.destination }}</sub>{% endif %}</td><td>{{ m.quantity }}</td><td>{{ m.delta }}</td><td>{{ m.after }} / {{ m.held_after }}</td><td>{{ m.order.reference }}<sub>{{ m.note }}</sub></td></tr>{% empty %}<tr><td colspan="8">No matching movements.</td></tr>{% endfor %}</table></div>{% include 'supply/pages.html' %}</section>{% endblock %}

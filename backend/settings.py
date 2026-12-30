@@ -23,6 +23,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
     "backend.purchasing",
     "backend.fleet",
+    "backend.supply",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -56,3 +57,5 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 CAD_MAX_MIB = int(os.environ.get("FLEET_CAD_MAX_MIB", "100"))
 CAD_TIMEOUT = int(os.environ.get("FLEET_CAD_TIMEOUT", "120"))
 CAD_WORKER = os.environ.get("FLEET_CAD_WORKER", "local")
+
+SHOP_NAME = os.environ.get("FLEET_SHOP_NAME", "South Trailers LLC")

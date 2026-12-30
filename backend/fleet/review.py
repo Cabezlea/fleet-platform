@@ -80,8 +80,8 @@ class ReviewForm(forms.Form):
 @staff_member_required
 @transaction.atomic
 def desk(request, pk=None):
-    if not request.user.is_superuser:
-        raise PermissionDenied("Cost reviews are currently restricted to administrators.")
+    if not request.user.has_perm("supply.operate_service"):
+        raise PermissionDenied("Service Desk access required.")
     orders = WorkOrder.objects.select_related("unit__customer").order_by("-opened", "-pk")
     if pk is None:
         query = request.GET.get("q", "").strip()

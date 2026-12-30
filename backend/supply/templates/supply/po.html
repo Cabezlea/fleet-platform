@@ -1,0 +1,10 @@
+{% extends 'supply/base.html' %}{% block heading %}Purchase order{% endblock %}{% block body %}
+<div class="row"><h1>{{ po.number }} <span class="pill">{{ po.phase }}</span></h1><div class="actions"><a href="/buy/">All orders</a>{% if po.pending %}<a class="red" href="/buy/{{ po.pk }}/stop/">Cancel remainder</a>{% endif %}{% if not po.closed_at %}<button onclick="window.print()">Print PO</button>{% endif %}</div></div>
+<p>{{ po.supplier }} → {{ po.destination }} · {{ po.author }} · {{ po.created }}</p>
+{% if po.closed_at %}<p>Cancelled remainder · {{ po.closed_reason }} · {{ po.closed_by }} · {{ po.closed_at }}</p>{% endif %}
+<div class="metrics"><div><span>PO total</span><b>${{ po.total }}</b></div><div><span>Received cost</span><b>${{ actual }}</b></div><div><span>Variance on received qty</span><b>${{ variance }}</b></div><div><span>Expected</span><b>{{ po.expected|date:"M j"|default:"—" }}</b></div></div>
+{% for l in po.lines.all %}<section><div class="row"><h2>{{ l.quote.item }}</h2>{% if po.pending and l.remaining %}<a href="/buy/receive/{{ l.pk }}/" class="btn">Receive delivery</a>{% endif %}</div>
+<p>{{ l.quote.reference }} · Ordered {{ l.quote.quantity }} · Received {{ l.received }} · Remaining {{ l.remaining }} · ${{ l.quote.landed }} incl. freight</p>
+{% for r in l.receipts.all %}<div class="entry"><a href="/stock/ledger/?lot={{ r.pk }}">Lot {{ r.pk }} · {{ r.reference }} #{{ r.line_no }}</a><span>{{ r.document_date }} · {{ r.quantity }} × ${{ r.rate }}</span></div>{% endfor %}</section>{% endfor %}{% endblock %}
+{% block print %}{% if not po.closed_at %}<article><h1>{{ company }}</h1><h2>Purchase order {{ po.number }}</h2><p>Vendor · {{ po.supplier }}<br>Destination · {{ po.destination }}<br>Expected · {{ po.expected|default:"To confirm" }}</p>
+{% for l in po.lines.all %}<p>{{ l.quote.item }} · {{ l.quote.reference }} · {{ l.quote.quantity }} {{ l.quote.item.unit }} · ${{ l.quote.price }} + ${{ l.quote.freight }} freight</p>{% endfor %}<h2>Total USD ${{ po.total }}</h2></article>{% endif %}{% endblock %}

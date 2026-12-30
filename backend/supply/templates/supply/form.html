@@ -1,0 +1,13 @@
+{% extends 'supply/base.html' %}{% block body %}
+<div class="editor"><a href="{{ back }}">← Back</a><h1>{{ title }}</h1><p>{{ summary }}</p>
+<section><form method="post" id="post">{% csrf_token %}<input type="hidden" name="token" value="{{ token }}">
+{{ form.non_field_errors }}{% for f in form %}{% if f.is_hidden %}{{ f }}{{ f.errors }}{% else %}<div class="field">{{ f.label_tag }}{{ f.errors }}{{ f }}{% if f.help_text %}<sub>{{ f.help_text }}</sub>{% endif %}</div>{% endif %}{% endfor %}
+<p id="rate"></p>
+<button>{{ button }} →</button></form></section></div>
+<script>
+const post=document.querySelector('#post');
+function calc(){
+const d=new FormData(post), qty=Number(d.get('quantity')), line=Number(d.get('price')||d.get('amount'));
+if(qty>0 && line>0 && d.has("freight"))document.querySelector('#rate').textContent="Landed cost per unit · $"+((line+Number(d.get('freight')))/qty).toFixed(4)}
+post.addEventListener('input',calc);calc()
+</script>{% endblock %}

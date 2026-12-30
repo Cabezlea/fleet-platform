@@ -1,0 +1,5 @@
+{% extends 'fleet/shell.html' %}{% load static %}
+{% block title %}{{ title|default:"Operations" }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'supply/style.css' %}">{% endblock %}
+{% block crumb %}{% block heading %}{{ title }}{% endblock %}{% endblock %}
+{% block main %}<div class="supply">{% block body %}{% endblock %}</div>{% endblock %}

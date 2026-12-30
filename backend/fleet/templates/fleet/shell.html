@@ -1,25 +1,33 @@
 {% load static %}<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% if o %}{{ o.reference }} · {% endif %}Service desk | Fleet Platform</title>
-<link rel="stylesheet" href="{% static 'fleet/ops.css' %}"></head>
+<title>{% block title %}{% if o %}{{ o.reference }} · {% endif %}Service desk{% endblock %} | Fleet Platform</title>
+<link rel="stylesheet" href="{% static 'fleet/ops.css' %}">{% block head %}{% endblock %}</head>
 <body>
 <aside>
-<a class="brand" href="/ops/"><i class="mark"></i>Fleet Platform</a>
+<a class="brand" href="{% if perms.supply.operate_service %}/ops/{% else %}/{% endif %}"><i class="mark"></i>Fleet Platform</a>
 <nav>
-<small>WORKSPACE</small>
-<a class="selected" href="/ops/"><i>▦</i>Service desk</a>
+{% if perms.supply.operate_service %}<small>WORKSPACE</small>
+<a {% if "/ops/" in request.path %}class="selected"{% endif %} href="/ops/"><i>▦</i>Service desk</a>
 <a href="/review/"><i>◫</i>Bid review</a>
-<a href="/fleet/unit/"><i>▱</i>Equipment</a>
+{% if user.is_superuser %}<a href="/fleet/unit/"><i>▱</i>Equipment</a>
 <a href="/fleet/customer/"><i>◎</i>Customers</a>
 <small>ESTIMATING</small>
 <a href="/purchasing/fabricationestimate/"><i>≡</i>Estimates</a>
 <a href="/purchasing/drawing/"><i>◇</i>STEP drawings</a>
-<a href="/purchasing/purchase/"><i>↙</i>Purchases</a>
+<a href="/purchasing/purchase/"><i>↙</i>Purchases</a>{% endif %}
+{% endif %}
+{% if perms.supply.operate_supply %}
+<small>SUPPLY</small>
+<a {% if '/stock/' in request.path %}class="selected"{% endif %} href="/stock/"><i>▤</i>Inventory</a>
+<a {% if '/buy/' in request.path %}class="selected"{% endif %} href="/buy/"><i>▥</i>Procurement</a>
+{% endif %}
+{% if perms.supply.operate_billing %}<a {% if '/billing/' in request.path %}class="selected"{% endif %} href="/billing/"><i>$</i>Billing</a>{% endif %}
+{% if perms.supply.view_performance %}<a {% if '/performance/' in request.path %}class="selected"{% endif %} href="/performance/"><i>↗</i>Performance</a>{% endif %}
 </nav>
 <a class="settings" href="/">Administration →</a>
 </aside>
 <div class="workspace">
-<header><div><a href="/ops/">Operations</a> &nbsp; / &nbsp; {% if o %}{{ o.reference }}{% else %}Service desk{% endif %}</div>
+<header><div><a href="{% if perms.supply.operate_service %}/ops/{% else %}/{% endif %}">Operations</a> &nbsp; / &nbsp; {% block crumb %}{% if o %}{{ o.reference }}{% else %}Service desk{% endif %}{% endblock %}</div>
 <div class="user"><span>{{ user.username|slice:":1"|upper }}</span>{{ user.username }}<form action="{% url 'admin:logout' %}" method="post">{% csrf_token %}<button class="link">Sign out</button></form></div></header>
 <main>{% for message in messages %}<div class="notice">{{ message }}</div>{% endfor %}{% block main %}{% endblock %}</main>
 </div>{% block print %}{% endblock %}</body></html>

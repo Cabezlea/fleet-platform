@@ -15,6 +15,7 @@
 {% if form %}
 <section><div class="row"><h2>{% if lines %}Full job estimate{% elif action == 'proposal' %}Prepare customer proposal{% elif action == 'decision' %}Record customer response{% elif action == 'start' %}Start work{% elif action == 'charge' %}Post actual cost{% elif action == 'cancel' %}Cancel work order{% else %}Close order{% endif %}</h2><a href="?">Back</a></div>
 {% if lines %}<p>Enter all costs for the complete scope. Stock requires a price source. Include allocated expenses. For a drawing-based estimate, use CAD & bid history instead.</p>{% endif %}
+{% if action == "charge" and perms.supply.operate_supply %}<p>For stocked parts use <a href="/stock/?job={{ o.pk }}">inventory issue</a>. Only enter a part here if it came from outside inventory.</p>{% endif %}
 {% if action == "proposal" %}<p>Minimum for {{ o.latest.target }}% margin: ${{ o.latest.required_bid }}. This saves a printable proposal. Nothing is sent automatically.</p>{% endif %}
 {% if action == "decision" %}<p>R{{ o.latest.number }} · ${{ o.offer.amount }} · {{ o.offer.note }}</p><p>Record only a response you received. For partial authorization, prepare a revised scope.</p>{% endif %}
 <form method="post">{% csrf_token %}<input type="hidden" name="action" value="{{ action }}"><input type="hidden" name="version" value="{{ o.version }}">{{ form.as_div }}
@@ -49,6 +50,9 @@ box.oninput=total;total()
 {% if 'charge' in allowed %}<a class="btn" href="?action=charge">＋ Post cost</a><a class="secondary btn" href="?action=complete">Close job</a>{% endif %}
 {% if o.live and o.latest.estimate.drawing_id %}<a class="btn secondary" href="/review/{{ o.pk }}/">Revise CAD estimate</a>{% elif o.live %}<a class="btn {% if o.latest %}secondary{% endif %}" href="?action=estimate">{% if o.latest %}Revise scope{% else %}Quick estimate{% endif %}</a>{% endif %}
 {% if o.offer and not o.expired and o.stage != "declined" and o.stage != "cancel" %}<button class="secondary" onclick="window.print()">Print proposal</button>{% endif %}</div>{% endif %}</section>
+<section><div class="row"><h2>Inventory</h2>{% if o.live and perms.supply.operate_supply %}<a href="/stock/?job={{ o.pk }}">Reserve, issue or return →</a>{% elif o.closed and perms.supply.operate_billing %}{% if o.closed.invoice %}<a href="/billing/{{ o.closed.invoice.pk }}/">Open invoice →</a>{% else %}<a href="/billing/issue/{{ o.closed.pk }}/">Issue invoice →</a>{% endif %}{% endif %}</div>
+{% for hold in o.holds.all %}{% if hold.quantity %}<p>{{ hold.balance }} · {{ hold.quantity }} reserved</p>{% endif %}{% endfor %}
+{% for m in o.stock_moves.all %}<div class="entry"><a href="/stock/ledger/?lot={{ m.balance.lot_id }}">{{ m.balance.lot.item.sku }} · {{ m.balance.site }}</a> {{ m.get_kind_display }} · {{ m.quantity }}</div>{% empty %}<p>No stock movements.</p>{% endfor %}</section>
 <section><h2>Cost ledger</h2>
 {% for p in o.parts.all %}<div class="entry"><span>{{ p.description }} · {{ p.quantity }} {{ p.unit }}</span><strong>${{ p.cost }}</strong></div>{% endfor %}
 {% for l in o.labor.all %}<div class="entry"><span>{{ l.technician }} · {{ l.hours }} h</span><strong>${{ l.cost }}</strong></div>{% endfor %}

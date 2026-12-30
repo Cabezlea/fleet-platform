@@ -1,0 +1,2 @@
+{% load static %}<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Customer sign in</title><link rel="stylesheet" href="{% static 'fleet/ops.css' %}"></head>
+<body><header><strong>Fleet Platform / Customer portal</strong></header><main style="max-width:560px"><section><h1>Review repairs</h1><p>Sign in with your customer account.</p><form method="post">{% csrf_token %}{{ form.as_div }}<button>Sign in →</button></form></section></main></body></html>

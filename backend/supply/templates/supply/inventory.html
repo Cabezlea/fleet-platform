@@ -1,0 +1,28 @@
+{% extends 'supply/base.html' %}{% block heading %}Inventory{% endblock %}{% block body %}
+<div class="row"><h1>Inventory</h1><div class="actions"><a href="/stock/ledger/">Movement log</a><a class="btn secondary" href="/stock/new/site/">＋ Location</a><a class="btn secondary" href="/stock/new/item/">＋ Item</a><a class="btn" href="/stock/new/opening/">Opening stock</a></div></div>
+<div class="metrics">
+<div><span>Filtered stock value</span><b>${{ value }}</b></div><div><span>Receipt balances</span><b>{{ page.paginator.count }}</b></div><a href="?low=1"><span>At reorder point · all sites</span><b>{{ low }}</b></a><div><span>Locations</span><b>{{ sites|length }}</b></div></div>
+{% if job %}<div class="notice">Allocating to <b>{{ job }}</b> · {{ job.phase }} {% if user.is_superuser %}<a href="/ops/{{ job.pk }}/">Open job →</a>{% endif %}</div>{% endif %}
+<section class="queue">
+<form class="toolbar" method="get">
+<input name="q" aria-label="Search" placeholder="SKU, description or document" value="{{ query }}">
+<select name="site" aria-label="Location"><option value="">All locations</option>{% for s in sites %}<option value="{{ s.pk }}" {% if s.pk|stringformat:'s' == location %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+<select name="job" aria-label="Select job"><option value="">Choose work order…</option>{% for w in jobs %}<option value="{{ w.pk }}" {% if w.pk == job.pk %}selected{% endif %}>{{ w }}</option>{% endfor %}</select>
+<button class="secondary">Apply</button><a href="/stock/">Clear</a></form>
+{% if filters %}<p class="filters">Showing items at or below the company-wide reorder point.</p>{% endif %}
+<div class="scroll"><table><thead><tr><th>Item / receipt</th><th>Location</th><th>On hand</th><th>Reserved</th><th>Available</th><th>Unit cost</th><th>Actions</th></tr></thead><tbody>
+{% for b in page %}<tr><td><a href="/stock/ledger/?lot={{ b.lot_id }}">{{ b.lot.item.sku }} · lot {{ b.lot_id }}</a><sub>{{ b.lot.item.description|truncatechars:34 }} · {{ b.lot.reference }}</sub></td><td>{{ b.site }}</td>
+<td>{{ b.on_hand|floatformat:"-3" }} {{ b.lot.item.unit }}</td><td>{{ b.held|floatformat:"-3" }}</td><td><strong>{{ b.available|floatformat:"-3" }}</strong></td><td>${{ b.lot.rate }}</td><td><div class="actions">
+{% if job %}
+{% if b.available %}<a href="/stock/{{ b.pk }}/reserve/?job={{ job.pk }}">Reserve</a>{% endif %}
+{% if job.stage == 'started' %}<a href="/stock/{{ b.pk }}/issue/?job={{ job.pk }}">Issue</a>{% endif %}
+<a href="/stock/{{ b.pk }}/return/?job={{ job.pk }}">Return</a>
+{% else %}
+<a href="/stock/{{ b.pk }}/transfer/">Transfer</a><a href="/stock/{{ b.pk }}/count/">Count</a>{% if b.lot.supplier_id %}<a href="/stock/{{ b.pk }}/vendor-return/">Vendor return</a>{% endif %}
+{% endif %}</div></td></tr>
+{% empty %}<tr><td colspan="7" class="empty">{% if not sites %}<h2>Where do you keep parts?</h2><a href="/stock/new/site/">Add your first shop or service truck →</a>{% else %}No matching balances. Add an item, then receive a purchase order or enter opening stock.{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>{% include 'supply/pages.html' %}</section>
+{% if holds %}<section><h2>Open reservations</h2>{% for h in holds %}<div class="entry"><strong>{{ h.order.reference }} · {{ h.balance }}</strong><span>{{ h.quantity }} {{ h.balance.lot.item.unit }}</span><a href="/stock/{{ h.balance_id }}/release/?job={{ h.order_id }}">Release</a></div>{% endfor %}</section>{% endif %}
+<section><h2>Item catalog · all sites</h2><div class="scroll"><table><tr><th>Part number</th><th>Description</th><th>Available</th><th>Reorder at</th><th></th></tr>
+{% for i in catalog %}<tr><td>{{ i.sku }}</td><td>{{ i.description }}</td><td class="{% if i.available <= i.minimum %}red{% endif %}">{{ i.available|floatformat:"-3" }} {{ i.unit }}</td><td>{{ i.minimum|floatformat:"-3" }}</td><td><a href="/stock/new/quote/?item={{ i.pk }}">Add quote →</a></td></tr>{% empty %}<tr><td colspan="5"><a href="/stock/new/item/">Register a part number →</a></td></tr>{% endfor %}</table></div><sub>First 100 matches. Search by SKU to narrow the list.</sub></section>
+{% endblock %}

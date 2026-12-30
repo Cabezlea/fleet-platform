@@ -54,7 +54,7 @@ class PurchaseAdmin(admin.ModelAdmin):
         return f"${obj.price_per_kg:,.4f}" if obj.price_per_kg is not None else "Mass needed"
 
     def get_readonly_fields(self, request, obj=None):
-        if obj and (obj.plateestimate_set.exists() or obj.cadestimate_set.exists()):
+        if obj and (obj.plateestimate_set.exists() or obj.cadestimate_set.exists() or hasattr(obj, "lot")):
             return tuple(field.name for field in self.model._meta.fields if not field.primary_key)
         return ()
 
