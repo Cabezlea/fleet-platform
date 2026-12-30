@@ -112,3 +112,40 @@ class Labor(models.Model):
     @property
     def cost(self):
         return (self.hours * self.hourly_cost).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+
+class BidRevision(models.Model):
+    """Append-only review of a fixed external bid against one complete scope."""
+    order = models.ForeignKey(WorkOrder, related_name="reviews", on_delete=models.PROTECT)
+    number = models.PositiveIntegerField()
+    estimate = models.OneToOneField("purchasing.FabricationEstimate", on_delete=models.PROTECT)
+    author = models.ForeignKey("auth.User", on_delete=models.PROTECT)
+    created = models.DateTimeField(auto_now_add=True)
+    reason = models.CharField(max_length=250)
+    bid = models.DecimalField(max_digits=14, decimal_places=2)
+    target = models.DecimalField(max_digits=5, decimal_places=2)
+    basis = models.CharField(max_length=12)
+    details = models.JSONField()
+    material_cost = models.DecimalField(max_digits=24, decimal_places=2)
+    cost = models.DecimalField(max_digits=24, decimal_places=2)
+
+    class Meta:
+        ordering = ["-number"]
+        constraints = [models.UniqueConstraint(fields=["order", "number"], name="order_revision")]
+
+    @property
+    def margin(self):
+        return (self.bid - self.cost) * 100 / self.bid
+
+    @property
+    def below_target(self):
+        return self.bid * (100 - self.target) < self.cost * 100
+
+    @property
+    def required_bid(self):
+        from decimal import ROUND_CEILING
+        return (self.cost * 100 / (100 - self.target)).quantize(Decimal(".01"), rounding=ROUND_CEILING)
+
+    @property
+    def increase(self):
+        return max(Decimal(0), self.required_bid - self.bid)

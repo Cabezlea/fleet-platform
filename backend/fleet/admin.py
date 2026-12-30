@@ -69,7 +69,7 @@ class WorkOrderAdmin(admin.ModelAdmin):
     autocomplete_fields = ("unit",)
     raw_id_fields = ("plate_estimate",)
     search_fields = ("reference", "unit__number", "unit__customer__name", "unit__vin", "repair_code", "complaint")
-    list_display = ("reference", "unit", "opened", "status", "repair_code", "repeat_flag", "direct_cost_display")
+    list_display = ("reference", "unit", "opened", "status", "repair_code", "repeat_flag", "direct_cost_display", "review_link")
     list_filter = ("status", "opened")
     list_select_related = ("unit__customer",)
     inlines = [PartInline, LaborInline]
@@ -88,6 +88,10 @@ class WorkOrderAdmin(admin.ModelAdmin):
     @admin.display(description="Recorded parts + labor")
     def direct_cost_display(self, obj):
         return cost_label(obj)
+
+    @admin.display(description="Bid review")
+    def review_link(self, obj):
+        return format_html('<a href="{}">Review bid</a>', reverse("bid-review", args=[obj.pk]))
 
     def other_orders(self, obj):
         return history(obj.unit, obj.pk)

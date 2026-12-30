@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bid review · Fleet Platform</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f7;color:#162f40;font:15px/1.55 system-ui;font-variant-numeric:tabular-nums}
+header{background:#102d3d;color:white}nav,main{max-width:1200px;padding:18px 4%;margin:auto}nav,.row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}nav strong{margin-right:auto}nav a{color:#d6f7f3}a{color:#056768;font-weight:600;text-underline-offset:3px}h1{font-size:30px;letter-spacing:-1px;margin-bottom:4px}h2{font-size:19px;margin:0 0 14px}section,details{background:white;border:1px solid #dbe3e7;border-radius:10px;padding:20px;margin:16px 0;overflow:auto}
+table{width:100%;text-align:left;border-collapse:collapse}td,th{padding:12px 9px;border-bottom:1px solid #e4eaed;vertical-align:top}th,small{color:#56707e;font-size:13px}small{display:block}summary{cursor:pointer;font-weight:650}input,select,button{font:inherit;padding:10px;border:1px solid #b4c6ce;border-radius:6px;max-width:100%}button{background:#056768;color:white;font-weight:600;cursor:pointer}label{display:block;font-weight:600;margin:14px 0 5px}input:not([type=checkbox]),select{width:100%}input[type=checkbox]{width:20px;height:20px}.row input,.row select{flex:1;min-width:160px}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:15px}.metrics b{font-size:23px}.ok,.risk{font-weight:700;color:#056756}.risk,.errorlist{color:#ac361a}.banner{padding:13px 17px;border-left:4px solid currentColor;background:#fff}
+</style></head><body>
+<header><nav><strong>Fleet Platform &nbsp; / &nbsp; Bid review</strong><a href="/review/">Work orders</a><a href="/">Administration</a></nav></header>
+<main>{% if not order %}
+<h1>Work orders</h1><p>Review prior repairs and check the margin on a quoted job.</p>
+<section><form class="row"><input name="q" aria-label="Find work orders" placeholder="Order, customer, unit or VIN" value="{{ query }}"><button>Search</button><a href="{% url 'admin:fleet_workorder_add' %}">New work order</a></form>
+<table><tr><th>Order</th><th>Customer / unit</th><th>Repair</th><th>Bid</th><th>Latest margin</th></tr>
+{% for item in orders %}{% with rev=item.reviews.all.0 %}
+<tr><td><a href="{% url 'bid-review' item.pk %}">{{ item.reference }}</a><small>{{ item.opened }}</small></td><td>{{ item.unit }}</td><td>{{ item.repair_code }}<small>{{ item.get_status_display }}</small></td>
+{% if rev %}<td>${{ rev.bid }}</td><td class="{% if rev.below_target %}risk{% else %}ok{% endif %}">{{ rev.margin|floatformat:2 }}% · {% if rev.below_target %}Below target{% else %}On target{% endif %}</td>{% else %}<td colspan="2">Awaiting baseline</td>{% endif %}</tr>
+{% endwith %}{% empty %}<tr><td colspan="5">No matching orders. Create a work order to start a review.</td></tr>{% endfor %}</table><small>Latest 75 matches</small></section>
+{% else %}
+<h1>{{ order.reference }} · {{ order.unit }}</h1>
+<p>{{ order.repair_code }} · {{ order.complaint }} &nbsp; <a href="{% url 'admin:fleet_workorder_change' order.pk %}">Open order</a></p>
+{% if latest %}
+<div class="banner {% if latest.below_target %}risk{% else %}ok{% endif %}">
+{% if latest.below_target %}Below target · Increase the bid by at least ${{ latest.increase }} to reach {{ latest.target }}% at this cost.{% else %}Current bid meets the {{ latest.target }}% margin target.{% endif %}</div>
+<section class="metrics"><div><small>Original bid</small><b>${{ latest.bid }}</b></div><div><small>Current cost</small><b>${{ latest.cost }}</b></div><div><small>Margin at bid</small><b>{{ latest.margin|floatformat:2 }}%</b></div><div><small>Minimum target bid</small><b>${{ latest.required_bid }}</b></div></section>
+{% endif %}
+<section><h2>Revision history</h2>
+{% for r in revisions %}
+<details {% if forloop.first %}open{% endif %}><summary>R{{ r.number }} · {{ r.reason }} &nbsp; <span class="{% if r.below_target %}risk{% else %}ok{% endif %}">{{ r.margin|floatformat:2 }}%</span> · ${{ r.cost }} cost</summary>
+<p>{{ r.created }} · {{ r.author }} · <a href="{% url 'admin:purchasing_fabricationestimate_change' r.estimate_id %}">{{ r.estimate }}</a></p>
+{% if not forloop.last %}<p>Cost change ${{ r.delta }} · {% if r.changed %}Drawing file changed{% else %}No file change{% endif %}</p>
+<p>Material change USD {{ r.material_delta }} · Other costs USD {{ r.other_delta }}{% if r.mass_delta != None %} · Batch mass change {{ r.mass_delta|floatformat:5 }} kg{% endif %}</p>
+{% if r.basis_changed %}<p class="risk">Cost basis changed. The difference includes the change in pricing method.</p>{% endif %}{% endif %}
+{% if r.estimate.drawing_id %}<p><a href="{% url 'admin:purchasing_drawing_change' r.estimate.drawing_id %}">{{ r.estimate.drawing }}</a> · {{ r.details.kg }} kg finished batch</p>{% endif %}
+<table><tr><th>Basis</th><th>Material</th><th>Other costs</th><th>Minimum bid</th></tr><tr><td>{{ r.basis }}</td><td>${{ r.material_cost }}</td><td>${{ r.details.other }}</td><td>${{ r.required_bid }}</td></tr></table>
+{% for rate in r.details.rates %}<p>{{ rate.source }} · {{ rate.kg }} kg × ${{ rate.usd_kg|floatformat:5 }}/kg</p>{% endfor %}
+{% for line in r.estimate.lines.all %}<small>{{ line.category }} · {{ line.specification }} · ${{ line.amount }}</small>{% endfor %}</details>
+{% empty %}Start with the estimate that matches the customer's original bid.{% endfor %}</section>
+<section><h2>{% if latest %}Check a revised estimate{% else %}Record the original bid{% endif %}</h2>
+<p class="row"><a href="{% url 'admin:purchasing_drawing_add' %}">Upload STEP</a><a href="{% url 'admin:purchasing_fabricationestimate_add' %}?order={{ order.pk }}">Create linked estimate</a></p>
+<form class="row"><select aria-label="Estimate" name="estimate" required><option value="">Select an unused estimate for this order</option>{% for e in available %}<option value="{{ e.pk }}" {% if e.pk == estimate.pk %}selected{% endif %}>{{ e }}</option>{% endfor %}</select><button>Review estimate</button></form>
+{% if form %}<p>{{ estimate.copies }} copies · {{ estimate.drawing|default:"Manual scope" }}</p>
+{% for l in estimate.lines.all %}<div>{{ l.category }} · {{ l.specification }} · ${{ l.amount }}</div>{% endfor %}
+<p>Stock includes quoted blanks and remnant credits. CAD net adds finished mass at invoice rates to non-stock costs. It excludes material waste. Avoid duplicate freight.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button>Save permanent review</button></form>{% endif %}
+</section>
+<section><h2>Unit history · {{ order.previous_repairs }} prior completed matches</h2>
+<small>Matches use the same unit and repair code. Review the diagnosis before classifying a comeback.</small>
+{% for past in history %}<details><summary>{{ past.opened }} · {{ past.reference }} · {{ past.repair_code }} · {{ past.get_status_display }}</summary>
+<p>{{ past.complaint }} · {{ past.diagnosis }} · {{ past.correction }}</p>
+{% for part in past.parts.all %}<div>{{ part.description }} × {{ part.quantity }} {{ part.unit }} · ${{ part.cost }}</div>{% endfor %}
+{% for entry in past.labor.all %}<div>{{ entry.technician }} · {{ entry.hours }} h · ${{ entry.cost }}</div>{% endfor %}
+<b>Recorded parts and labor · {% if past.direct_cost != None %}${{ past.direct_cost }}{% else %}No cost entries{% endif %}</b></details>
+{% empty %}<p>No earlier orders recorded.</p>{% endfor %}</section>
+{% endif %}
+</main></body></html>
