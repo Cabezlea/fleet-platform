@@ -155,6 +155,8 @@ def move(user, pk, kind, data):
             data["revision"] == (order.latest.pk if order.latest else 0),
             "Job scope changed. Check the latest revision.",
         )
+    # Acquire the lot lock before site locks, including reverse-direction transfers.
+    Lot.objects.select_for_update(of=("self",)).get(balances__pk=pk)
     balance = Balance.objects.select_for_update().get(pk=pk)
     require(
         data["version"] == balance.version, "Stock changed since opening the form. Refresh first."
@@ -240,14 +242,14 @@ def move(user, pk, kind, data):
 @transaction.atomic
 def invoice(user, pk, data):
     close = ServiceEvent.objects.select_for_update().get(pk=pk, kind="complete")
-    require(not hasattr(close, "invoice"), "This job is already billed.")
+    require(not close.invoices.exists(), "This job is already billed.")
     order = close.order
     require(
         timezone.localdate() >= data["issued"] >= timezone.localtime(close.created).date(),
         "Use a date from closeout through today.",
     )
     require(data["due"] >= data["issued"], "Due date precedes issue date.")
-    return Invoice.objects.create(
+    bill = Invoice.objects.create(
         author=user,
         close=close,
         number=close.note,
@@ -261,6 +263,11 @@ def invoice(user, pk, data):
         cost=D(close.data["cost"]),
     )
 
+    from backend.console.finance import journal
+
+    journal(bill, user, "Invoice", bill.pk, bill.issued, bill.subtotal, bill.tax, 0)
+    return bill
+
 
 @transaction.atomic
 def collect(user, pk, data):
@@ -273,6 +280,9 @@ def collect(user, pk, data):
         bill.issued <= data["received"] <= timezone.localdate(),
         "Check payment date against invoice and today.",
     )
-    Payment.objects.create(invoice=bill, author=user, **data)
+    payment = Payment.objects.create(invoice=bill, author=user, **data)
     bill.paid += data["amount"]
     bill.save(update_fields=["paid"])
+    from backend.console.finance import journal
+
+    journal(bill, user, "Payment", payment.pk, payment.received, 0, 0, payment.amount)

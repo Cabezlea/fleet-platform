@@ -5,7 +5,7 @@
 <body>
 <aside>
 <a class="brand" href="{% if perms.supply.operate_service %}/ops/{% else %}/{% endif %}"><i class="mark"></i>Fleet Platform</a>
-<nav>
+<nav><a href="/app/">Workspace ↗</a>
 {% if perms.supply.operate_service %}<small>WORKSPACE</small>
 <a {% if "/ops/" in request.path %}class="selected"{% endif %} href="/ops/"><i>▦</i>Service desk</a>
 <a href="/review/"><i>◫</i>Bid review</a>

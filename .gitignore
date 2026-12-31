@@ -5,3 +5,10 @@ __pycache__/
 .env
 *.sqlite3
 .DS_Store
+frontend/node_modules/
+frontend/dist/
+.local/
+staticfiles/
+.tenant/
+*.dump
+*.dump.tmp

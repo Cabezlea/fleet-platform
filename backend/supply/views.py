@@ -1,3 +1,4 @@
+from backend.console.forms_api import schema, JsonResponse
 import csv
 from decimal import Decimal as D
 from functools import wraps
@@ -45,6 +46,8 @@ def edit(request, form, title, summary, save, button="Save", back="/stock/"):
             with transaction.atomic():
                 Submission.objects.create(token=request.POST.get("token"), author=request.user)
                 response = save(form.cleaned_data)
+            if request.headers.get("X-Fleet"):
+                return JsonResponse({"ok": True, "next": response.url})
             messages.success(request, "Saved · " + title)
             return response
         except IntegrityError:
@@ -54,6 +57,8 @@ def edit(request, form, title, summary, save, button="Save", back="/stock/"):
             )
         except ValidationError as error:
             form.add_error(None, " ".join(error.messages))
+    if request.headers.get("X-Fleet"):
+        return schema(form, title, summary, button, {"token": str(uuid4())})
     return show(
         request,
         "form",
@@ -369,7 +374,7 @@ def bills():
 
 @screen("operate_billing")
 def billing(request):
-    ready = ServiceEvent.objects.filter(kind="complete", invoice__isnull=True).select_related(
+    ready = ServiceEvent.objects.filter(kind="complete", invoices__isnull=True).select_related(
         "order__unit__customer"
     )
     rows = bills()
@@ -380,7 +385,7 @@ def billing(request):
             | Q(number__icontains=text)
             | Q(close__order__reference__icontains=text)
         )
-    unpaid = rows.filter(paid__lt=F("subtotal") + F("tax"))
+    unpaid = rows.filter(paid__lt=F("subtotal") + F("tax") - F("credited") - F("tax_credited"))
     late = unpaid.filter(due__lt=timezone.localdate())
     total = sum((b.outstanding for b in unpaid), D("0.00"))
     overdue = sum((b.outstanding for b in late), D("0.00"))
@@ -458,8 +463,8 @@ def performance(request):
     text = request.GET.get("q", "").strip()
     if text:
         qs = qs.filter(customer__icontains=text)
-    rows = list(qs.select_related("close__revision"))
-    revenue = sum((b.subtotal for b in rows), D("0.00"))
+    rows = list(qs.exclude(voided=True).select_related("close__revision"))
+    revenue = sum((b.net for b in rows), D("0.00"))
     expenses = sum((b.cost for b in rows), D("0.00"))
     aging = {
         "Current": D(0),
@@ -482,15 +487,15 @@ def performance(request):
         )
         aging[bucket] += b.outstanding
         b.variance = b.cost - b.close.revision.cost
-        b.short = b.margin < b.close.revision.target
+        b.short = b.margin is None or b.margin < b.close.revision.target
         a = accounts.setdefault(
             b.customer, dict(count=0, revenue=D(0), profit=D(0), outstanding=D(0))
         )
         a["count"] += 1
-        a["revenue"] += b.subtotal
+        a["revenue"] += b.net
         a["profit"] += b.profit
         a["outstanding"] += b.outstanding
-        a["margin"] = a["profit"] * 100 / a["revenue"]
+        a["margin"] = a["profit"] * 100 / a["revenue"] if a["revenue"] else None
     if request.GET.get("csv"):
         response = HttpResponse(
             content_type="text/csv",
@@ -534,11 +539,11 @@ def performance(request):
                     b.close.revision.cost,
                     b.cost,
                     b.variance,
-                    b.subtotal,
+                    b.net,
                     b.profit,
-                    cash(b.margin),
+                    cash(b.margin) if b.net else "",
                     b.close.revision.target,
-                    b.tax,
+                    b.net_tax,
                     b.paid,
                     b.outstanding,
                     b.late_days,

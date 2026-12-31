@@ -18,6 +18,25 @@ def analyze(upload):
             for chunk in upload.chunks():
                 target.write(chunk)
         name = "fleet-" + uuid4().hex
+        if settings.CAD_WORKER == "service":
+            from http.client import HTTPConnection, HTTPException
+            client = HTTPConnection("cad", 8080, timeout=135)
+            try:
+                with path.open("rb") as source:
+                    client.request("POST", "/inspect", source, {"Content-Length": str(upload.size)})
+                    response = client.getresponse()
+                    if response.status != 200:
+                        raise ValueError
+                    report = json.loads(response.read(16 * 1024**2))
+                    if "collision" in report:
+                        raise ValidationError("Overlapping solids. Check interference before costing.")
+                    if not isinstance(report.get("bodies"), list) or not report["bodies"]:
+                        raise ValueError
+                    return report["bodies"], path.read_bytes()
+            except (ValueError, OSError, HTTPException, AttributeError):
+                raise ValidationError("CAD worker could not inspect the file. Check closed solids and service availability.")
+            finally:
+                client.close()
         if settings.CAD_WORKER == "local":
             command = [sys.executable, "-m", "backend.geometry.inspect_solids", str(path)]
         elif settings.CAD_WORKER == "docker":

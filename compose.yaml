@@ -1,0 +1,82 @@
+x-pg: &pg
+  PGHOST: db
+  PGDATABASE: fleet
+  PGUSER: fleet
+  PGPASSWORD: ${FLEET_DB_PASSWORD:?}
+services:
+  db:
+    image: postgres:18-bookworm
+    restart: unless-stopped
+    networks: [storage]
+    environment:
+      POSTGRES_PASSWORD: ${PG_ADMIN_PASSWORD:?}
+      FLEET_DB_PASSWORD: ${FLEET_DB_PASSWORD:?}
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./deploy/restore.sh:/restore.sh:ro
+      - ./deploy/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U fleet -d fleet"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+  cad:
+    build: {context: ., target: geometry}
+    restart: unless-stopped
+    networks: [geometry]
+    read_only: true
+    tmpfs: [/tmp:size=256m, /dev/shm:size=32m]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: 2g
+    cpus: 2
+    pids_limit: 100
+  web:
+    build: {context: ., target: web}
+    restart: unless-stopped
+    stop_grace_period: 155s
+    networks: [storage, geometry, edge]
+    depends_on:
+      db: {condition: service_healthy}
+      cad: {condition: service_started}
+    environment:
+      <<: *pg
+      FLEET_SECRET: ${FLEET_SECRET:?}
+      FLEET_POSTGRES: "1"
+      FLEET_LOCAL: ${FLEET_LOCAL:?}
+      FLEET_DOMAIN: ${FLEET_DOMAIN:-localhost}
+      FLEET_SHOP_NAME: ${FLEET_SHOP_NAME:?}
+      FLEET_CAD_WORKER: service
+      FLEET_INSTANCE: ${FLEET_INSTANCE:?}
+    read_only: true
+    tmpfs: [/tmp:size=1g]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD","python","-c","import http.client,os; c=http.client.HTTPConnection('127.0.0.1',8000,timeout=4); c.request('GET','/app/health/',headers={'Host':os.environ['FLEET_DOMAIN'],'X-Forwarded-Proto':'https'}); assert c.getresponse().status==204"]
+      interval: 15s
+      start_period: 12s
+      retries: 4
+  backups:
+    image: postgres:18-bookworm
+    networks: [storage]
+    restart: unless-stopped
+    environment: *pg
+    healthcheck:
+      test: ["CMD-SHELL", "find /backups -name 'fleet-*.dump' -mmin -420 -print -quit | grep -q ."]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 2m
+    depends_on:
+      db: {condition: service_healthy}
+    volumes:
+      - ./deploy/backup.sh:/backup.sh:ro
+      - ${BACKUP_DIR:?}:/backups
+    entrypoint: ["/bin/sh","-ec","while true; do sh /backup.sh; sleep 21600; done"]
+volumes:
+  pgdata:
+networks:
+  geometry: {internal: true}
+  storage: {internal: true}
+  edge: {}

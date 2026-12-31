@@ -1,3 +1,4 @@
+from backend.console.forms_api import schema, JsonResponse
 from decimal import Decimal, ROUND_HALF_UP
 
 from django import forms
@@ -391,11 +392,15 @@ def board(request):
                     complaint=data["complaint"],
                 )
                 record(state(order), request.user, "intake", order.complaint)
+                if request.headers.get("X-Fleet"):
+                    return JsonResponse({"ok": True,"job":order.pk})
                 return redirect("job", pk=order.pk)
         except IntegrityError:
             form.add_error(None, "Check the order number. It must be unique.")
         except ValidationError as exc:
             form.add_error(None, exc)
+    if request.headers.get("X-Fleet"):
+        return schema(form,"New work order","Existing customers and units are matched by name and number.","Create work order")
     query = request.GET.get("q", "").strip()
     stage = request.GET.get("filter", "open")
     results = orders().order_by("-pk")
@@ -485,12 +490,17 @@ def job(request, pk):
                                 )
                             else:
                                 perform(order, request.user, action, form.cleaned_data)
+                        if request.headers.get("X-Fleet"):
+                            return JsonResponse({"ok":True,"job":pk})
                         return redirect("job", pk=pk)
                     except ValidationError as exc:
                         form.add_error(None, " ".join(exc.messages))
                     except IntegrityError:
                         messages.error(request, "Order changed. Recheck the current version.")
                         return redirect("job", pk=pk)
+    if form and request.headers.get("X-Fleet"):
+        labels={"estimate":"Cost estimate","proposal":"Publish proposal","decision":"Record decision","start":"Start work","charge":"Post cost","complete":"Complete work","cancel":"Cancel work order"}
+        return schema(form,labels[action],f"{order.reference} · {order.unit}", "Save estimate" if action=="estimate" else labels[action],{"version":order.version,"action":action},lines)
     history = (
         order.unit.orders.exclude(pk=pk)
         .filter(opened__lte=order.opened)

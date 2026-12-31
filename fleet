@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+umask 077
+tenant=${COMPANY:-south}
+[[ "$tenant" =~ ^[a-z][a-z0-9]{0,29}$ ]] || { echo "Invalid company slug"; exit 1; }
+root="$HOME/.fleet-platform/companies/$tenant"
+mkdir -p "$root/backups"
+file="$root/.env"
+cmd=${1:-up}
+if [[ ! -f "$file" ]]; then
+  [[ $cmd == up || $cmd == import-local || $cmd == restore-new ]] || { echo 'Run up first'; exit 1; }
+  if [[ $tenant != south && -z ${SHOP_NAME:-} ]]; then echo 'Set SHOP_NAME on first run'; exit 1; fi
+  python3 - "$file" "$tenant" "$root" <<'PY'
+import os,secrets,sys,json
+path,slug,root=sys.argv[1:]
+with open(path,"x") as out:
+    for key in ["FLEET_SECRET","FLEET_DB_PASSWORD","PG_ADMIN_PASSWORD"]:
+        print(key+"="+secrets.token_urlsafe(64),file=out)
+    print("FLEET_INSTANCE="+slug,file=out)
+    print("FLEET_SHOP_NAME="+json.dumps(os.getenv("SHOP_NAME") or "South Trailers LLC",ensure_ascii=False),file=out)
+    print("BACKUP_DIR="+json.dumps(root+"/backups"),file=out)
+PY
+fi
+export FLEET_LOCAL=1 FLEET_DOMAIN=localhost FLEET_PORT=${FLEET_PORT:-8010}
+overlay=local
+url="http://127.0.0.1:$FLEET_PORT/app/"
+if [[ -f "$root/domain" ]]; then
+  FLEET_DOMAIN=$(cat "$root/domain")
+  [[ $FLEET_DOMAIN =~ ^[a-z0-9][a-z0-9.-]+\.[a-z]+$ ]] || { echo "Invalid domain"; exit 1; }
+  FLEET_LOCAL=0; overlay=public; url="https://$FLEET_DOMAIN/app/"
+fi
+unset PG_ADMIN_PASSWORD FLEET_SECRET FLEET_DB_PASSWORD FLEET_INSTANCE FLEET_SHOP_NAME BACKUP_DIR
+compose(){ docker compose --project-name "fleet_$tenant" --env-file "$file" -f compose.yaml -f "compose.$overlay.yaml" "$@"; }
+runweb(){ compose run -T --rm --no-deps web python manage.py "$@"; }
+snapshot=${FLEET_DATA_DIR:-$HOME/.fleet-platform}/purchasing.sqlite3
+case "$cmd" in
+  up|import-local|restore-new)
+    if [[ $cmd == restore-new ]]; then
+      [[ -f ${2:-} && $overlay == local ]] || { echo "Pass a trusted dump path to a new, local destination"; exit 1; }
+      [[ -z $(compose ps -q web) ]] || { echo "Destination already running"; exit 1; }
+    fi
+    if [[ $cmd == import-local ]]; then
+      [[ $tenant == south && -f $snapshot ]] || { echo "Expected South Trailers SQLite at $snapshot"; exit 1; }
+      [[ -z $(compose ps -q web) ]] || { echo "Stop the app first with ./fleet stop"; exit 1; }
+    fi
+    compose build web cad
+    compose up -d --wait db
+    if [[ -n $(compose ps -q web) ]]; then
+      compose stop web
+    fi
+    if [[ $cmd == up && $(compose exec -T db psql -XAt -U fleet -d fleet -c "SELECT to_regclass('public.django_migrations') IS NOT NULL") == t ]]; then
+      compose run --rm --no-deps --entrypoint sh backups /backup.sh
+    fi
+    if [[ $cmd == restore-new ]]; then
+      compose exec -T db sh /restore.sh < "$2"
+    fi
+    runweb migrate --noinput
+    if [[ $cmd == import-local ]]; then
+      python3 - "$snapshot" <<'PY' | runweb import_snapshot
+import sqlite3,sys,shutil,tempfile,pathlib
+with tempfile.TemporaryDirectory() as tmp:
+    path=pathlib.Path(tmp)/"snapshot"
+    db=sqlite3.connect(pathlib.Path(sys.argv[1]).resolve().as_uri()+"?mode=ro",uri=True)
+    dest=sqlite3.connect(path)
+    db.backup(dest)
+    dest.close()
+    db.close()
+    with path.open("rb") as src:
+        shutil.copyfileobj(src,sys.stdout.buffer)
+PY
+    fi
+    if [[ $overlay == public ]]; then runweb check --deploy; fi
+    compose up -d --wait --wait-timeout 300
+    echo "Open $url"
+    ;;
+  admin) compose exec web python manage.py createsuperuser ;;
+  stop) compose stop ;;
+  backup) compose run --rm --no-deps --entrypoint sh backups /backup.sh ;;
+  books) shift; compose run --no-deps --rm -T --env-from-file "$root/books.env" web python manage.py sync_books "$@" ;;
+  status) compose ps ;;
+  logs) compose logs --tail 80 ;;
+  *) echo 'Use up | import-local | restore-new | status | admin | stop | backup | logs | books'; exit 1 ;;
+esac

@@ -1,0 +1,14 @@
+{$FLEET_DOMAIN} {
+    encode zstd gzip
+    request_body {
+        max_size 105MB
+    }
+    header {
+        -Server
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
+        Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+    }
+    reverse_proxy web:8000 {
+        header_up X-Real-IP {remote_host}
+    }
+}

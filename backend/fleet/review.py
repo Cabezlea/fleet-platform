@@ -1,3 +1,4 @@
+from backend.console.forms_api import JsonResponse, schema
 from decimal import Decimal, ROUND_HALF_UP
 
 from django import forms
@@ -124,11 +125,15 @@ def desk(request, pk=None):
                     material_cost=material, cost=total)
                 order.status = "open"
                 order.save(update_fields=["status"])
+                if request.headers.get("X-Fleet"):
+                    return JsonResponse({"ok":True,"job":pk})
                 return redirect("job", pk=pk)
             except forms.ValidationError as error:
                 form.add_error(None, error)
             except IntegrityError:
                 form.add_error(None, "Revision conflict. Reload the order.")
+    if form is not None and request.headers.get("X-Fleet"):
+        return schema(form, "Review bid", f"{order.reference} · {estimate.description} · Entered costs ${estimate.total_cost}. Choose a price basis for the whole batch.", "Save revision")
     history = order.unit.orders.exclude(pk=pk).filter(opened__lte=order.opened).order_by("-opened", "-pk").prefetch_related("parts", "labor")
     return render(request, "fleet/desk.html", dict(order=order, history=history, revisions=revisions,
         latest=latest, available=available, estimate=estimate, form=form))

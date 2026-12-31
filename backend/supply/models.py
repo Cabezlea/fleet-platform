@@ -249,7 +249,10 @@ class Move(Stamp):
 
 
 class Invoice(Stamp):
-    close = models.OneToOneField("fleet.ServiceEvent", on_delete=PROTECT)
+    close = models.ForeignKey("fleet.ServiceEvent", on_delete=PROTECT, related_name="invoices")
+    replaces = models.OneToOneField(
+        "self", on_delete=PROTECT, null=True, related_name="replacement"
+    )
     number = models.CharField(max_length=100, unique=True, db_collation="nocase")
     customer = models.CharField(max_length=180)
     unit = models.CharField(max_length=60)
@@ -260,17 +263,41 @@ class Invoice(Stamp):
     tax = money(default=0)
     cost = money()
     paid = money(default=0)
+    credited = money(default=0)
+    tax_credited = money(default=0)
+    voided = models.BooleanField(default=False)
+
+    @property
+    def net(self):
+        return self.subtotal - self.credited
+
+    @property
+    def net_tax(self):
+        return self.tax - self.tax_credited
 
     class Meta:
         constraints = [
             models.CheckConstraint(
                 condition=Q(paid__gte=0, paid__lte=F("subtotal") + F("tax")), name="payment_bounds"
-            )
+            ),
+            models.UniqueConstraint(
+                fields=["close"], condition=Q(voided=False), name="one_live_invoice_per_close"
+            ),
+            models.CheckConstraint(
+                condition=Q(
+                    credited__gte=0,
+                    credited__lte=F("subtotal"),
+                    tax_credited__gte=0,
+                    tax_credited__lte=F("tax"),
+                    paid__lte=F("subtotal") + F("tax") - F("credited") - F("tax_credited"),
+                ),
+                name="adjusted_invoice_bounds",
+            ),
         ]
 
     @property
     def total(self):
-        return self.subtotal + self.tax
+        return self.net + self.net_tax
 
     @property
     def outstanding(self):
@@ -282,11 +309,11 @@ class Invoice(Stamp):
 
     @property
     def profit(self):
-        return self.subtotal - self.cost
+        return self.net - self.cost
 
     @property
     def margin(self):
-        return self.profit * 100 / self.subtotal
+        return self.profit * 100 / self.net if self.net else None
 
 
 class Payment(Stamp):
